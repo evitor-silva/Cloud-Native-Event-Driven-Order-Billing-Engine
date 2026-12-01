@@ -134,3 +134,4 @@ spec:
       protocol: TCP
   selector:
     app: service-inventory
+---
