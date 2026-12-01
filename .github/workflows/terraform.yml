@@ -13,6 +13,8 @@ permissions:
 jobs:
   terraform:
     name: 'Terraform'
+    # Só roda se o build terminou com sucesso e veio de um push (não de PR)
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
     runs-on: ubuntu-latest
 
     defaults:
@@ -38,12 +40,11 @@ jobs:
     - name: Terraform Plan
       run: terraform plan -input=false
       env:
-        TF_VAR_ssh_private_key_path: ${{ secrets.SSH_PRIVATE_KEY }}
+        TF_VAR_ssh_private_key: ${{ secrets.SSH_PRIVATE_KEY }}
         TF_VAR_ssh_host: ${{ secrets.SSH_HOST }}
 
     - name: Terraform Apply
-      if: github.ref == 'refs/heads/main' && github.event_name == 'push'
       run: terraform apply -auto-approve -input=false
       env:
-        TF_VAR_ssh_private_key_path: ${{ secrets.SSH_PRIVATE_KEY }}
+        TF_VAR_ssh_private_key: ${{ secrets.SSH_PRIVATE_KEY }}
         TF_VAR_ssh_host: ${{ secrets.SSH_HOST }}

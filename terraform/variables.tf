@@ -4,9 +4,10 @@ variable "ssh_user" {
   default     = "ubuntu"
 }
 
-variable "ssh_private_key_path" {
-  type      = string
-  sensitive = true
+variable "ssh_private_key" {
+  type        = string
+  description = "Conteúdo da chave SSH privada (não o caminho do arquivo)"
+  sensitive   = true
 }
 
 variable "ssh_host" {

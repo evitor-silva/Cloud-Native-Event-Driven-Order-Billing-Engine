@@ -91,21 +91,21 @@ spec:
   selector:
     app: service-order
 ---
-# 3. Terceira Aplicação Quarkus (Exemplo)
+# 3. Aplicação: service-inventory
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: terceira-api
+  name: service-inventory
   namespace: quarkus-app
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: terceira-api
+      app: service-inventory
   template:
     metadata:
       labels:
-        app: terceira-api
+        app: service-inventory
     spec:
       containers:
         - name: microservice-inventory
@@ -124,7 +124,7 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: terceira-api-service
+  name: service-inventory-service
   namespace: quarkus-app
 spec:
   type: ClusterIP
@@ -133,4 +133,4 @@ spec:
       targetPort: 8080
       protocol: TCP
   selector:
-    app: terceira-api
+    app: service-inventory

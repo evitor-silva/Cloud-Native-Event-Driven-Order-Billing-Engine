@@ -8,7 +8,7 @@ resource "null_resource" "install_k3s" {
 
   provisioner "remote-exec" {
     inline = [
-      "if ! command -v k3s &> /dev/null; then",
+      "if ! command -v k3s >/dev/null 2>&1; then",
       "  echo 'Instalando K3s na VPS...'",
       "  curl -sfL https://get.k3s.io | sh -s - --write-kubeconfig-mode 644",
       "  echo 'K3s instalado com sucesso!'",
