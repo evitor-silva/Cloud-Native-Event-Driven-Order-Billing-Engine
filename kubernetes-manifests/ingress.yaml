@@ -8,10 +8,17 @@ kind: Ingress
 metadata:
   name: producer-billing-ingress
   namespace: quarkus-app
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
 spec:
   ingressClassName: traefik
+  tls:
+    - hosts:
+        - __INGRESS_HOST__
+      secretName: producer-billing-tls
   rules:
-    - http:
+    - host: __INGRESS_HOST__
+      http:
         paths:
           - path: /
             pathType: Prefix

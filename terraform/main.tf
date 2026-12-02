@@ -6,6 +6,11 @@ locals {
     host        = var.ssh_host
     private_key = var.ssh_private_key
   }
+
+  # Host do Ingress via sslip.io (ex: 203.0.113.10 -> 203-0-113-10.sslip.io), que resolve para o IP da VPS
+  ingress_host = "${replace(var.ssh_host, ".", "-")}.sslip.io"
+
+  cert_manager_version = "v1.18.2"
 }
 
 resource "null_resource" "deploy_k8s_manifests" {
@@ -36,6 +41,10 @@ resource "null_resource" "deploy_k8s_manifests" {
 
   provisioner "remote-exec" {
     inline = [
+      # cert-manager precisa estar pronto antes de aplicar o ClusterIssuer e o Ingress com TLS
+      "sudo k3s kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/${local.cert_manager_version}/cert-manager.yaml",
+      "sudo k3s kubectl wait --for=condition=Available deployment --all -n cert-manager --timeout=300s",
+      "sed -i 's/__INGRESS_HOST__/${local.ingress_host}/g' /home/${var.ssh_user}/k8s-manifests/ingress.yaml",
       "sudo k3s kubectl apply -f /home/${var.ssh_user}/k8s-manifests/",
       # Força os pods a baixarem a imagem :main mais recente
       "sudo k3s kubectl rollout restart deployment -n quarkus-app",
